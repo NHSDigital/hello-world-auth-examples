@@ -18,15 +18,18 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "24"
 
       - name: Install Yarn
-        run: npm install --global yarn
+        run: |
+          corepack enable
+          corepack prepare yarn@1.22.22 --activate
 
       - name: Run yarn upgrade in tutorial PHP folders
         shell: bash
@@ -64,7 +67,7 @@ jobs:
           done
 
       - name: Create pull request
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@b7e12f4cd17744801df77793f3a957539f56fe2c
         with:
           commit-message: "chore: yarn package updates"
           title: "chore: yarn package updates"
