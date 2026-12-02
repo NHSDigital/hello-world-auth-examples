@@ -28,6 +28,12 @@ jobs:
       - name: Install Yarn
         run: npm install --global yarn
 
+      - name: Setup PHP with Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          tools: composer:v2
+
       - name: Run yarn upgrade in tutorial PHP folders
         shell: bash
         run: |
@@ -46,6 +52,7 @@ jobs:
 
             yarn install
             yarn upgrade
+            composer update --no-interaction --no-progress
 
             popd > /dev/null
           done
