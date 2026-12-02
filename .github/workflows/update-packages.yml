@@ -64,3 +64,4 @@ jobs:
           branch: APM-6800-yarn-packageupdates
           base: main
           delete-branch: true
+          sign-commits: true
