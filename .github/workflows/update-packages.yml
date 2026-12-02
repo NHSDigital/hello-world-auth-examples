@@ -52,6 +52,9 @@ jobs:
               -v "$PWD:/app" \
               -w /app \
               php:8.5-cli bash -lc '
+                apt-get update
+                apt-get install -y --no-install-recommends unzip git
+                rm -rf /var/lib/apt/lists/*
                 php -r "copy(\"https://getcomposer.org/installer\", \"composer-setup.php\");"
                 php composer-setup.php --install-dir=/usr/local/bin --filename=composer
                 composer update --no-interaction --no-progress
