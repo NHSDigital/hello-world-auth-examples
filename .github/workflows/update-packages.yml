@@ -57,7 +57,7 @@ jobs:
                 rm -rf /var/lib/apt/lists/*
                 php -r "copy(\"https://getcomposer.org/installer\", \"composer-setup.php\");"
                 php composer-setup.php --install-dir=/usr/local/bin --filename=composer
-                composer update --no-interaction --no-progress
+                composer update --no-interaction --no-progress --no-scripts
               '
 
             popd > /dev/null
