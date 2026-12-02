@@ -28,12 +28,6 @@ jobs:
       - name: Install Yarn
         run: npm install --global yarn
 
-      - name: Setup PHP with Composer
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: "8.5"
-          tools: composer:v2
-
       - name: Run yarn upgrade in tutorial PHP folders
         shell: bash
         run: |
@@ -52,7 +46,16 @@ jobs:
 
             yarn install
             yarn upgrade
-            composer update --no-interaction --no-progress
+
+            # Run Composer in Docker to avoid blocked setup-php action.
+            docker run --rm \
+              -v "$PWD:/app" \
+              -w /app \
+              php:8.5-cli bash -lc '
+                php -r "copy(\"https://getcomposer.org/installer\", \"composer-setup.php\");"
+                php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+                composer update --no-interaction --no-progress
+              '
 
             popd > /dev/null
           done
