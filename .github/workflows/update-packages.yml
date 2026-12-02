@@ -1,0 +1,66 @@
+name: Update Yarn Packages
+
+on:
+  push:
+    branches:
+      - APM-6800-update-librariesz
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  yarn-upgrade:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Yarn
+        run: npm install --global yarn
+
+      - name: Run yarn upgrade in tutorial PHP folders
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          dirs=(
+            "user-restricted-separate-auth-tutorials/cis2/php"
+            "user-restricted-separate-auth-tutorials/nhs-login/php"
+            "user-restricted-combined-auth-tutorials/cis2/php"
+            "user-restricted-combined-auth-tutorials/nhs-login/php"
+          )
+
+          for dir in "${dirs[@]}"; do
+            echo "Updating $dir"
+            pushd "$dir" > /dev/null
+
+            yarn install
+            yarn upgrade
+
+            popd > /dev/null
+          done
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore: yarn package updates"
+          title: "chore: yarn package updates"
+          body: |
+            Automated yarn dependency updates for:
+            - `user-restricted-separate-auth-tutorials/cis2/php`
+            - `user-restricted-separate-auth-tutorials/nhs-login/php`
+            - `user-restricted-combined-auth-tutorials/cis2/php`
+            - `user-restricted-combined-auth-tutorials/nhs-login/php`
+          branch: APM-6800-yarn-packageupdates
+          base: main
+          delete-branch: true
