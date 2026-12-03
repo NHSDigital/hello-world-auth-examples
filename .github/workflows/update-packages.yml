@@ -48,8 +48,7 @@ jobs:
             echo "Updating $dir"
             pushd "$dir" > /dev/null
 
-            yarn install
-            yarn upgrade
+            yarn upgrade --exact --non-interactive --ignore-scripts
 
             # Run Composer in Docker to avoid blocked setup-php action.
             docker run --rm \
