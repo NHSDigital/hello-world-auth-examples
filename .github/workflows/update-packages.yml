@@ -1,0 +1,78 @@
+name: Update Yarn and PHP Packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  yarn-upgrade:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+
+      - name: Install Yarn
+        run: |
+          corepack enable
+          corepack prepare yarn@1.22.22 --activate
+
+      - name: Run yarn upgrade in tutorial PHP folders
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          dirs=(
+            "user-restricted-separate-auth-tutorials/cis2/php"
+            "user-restricted-separate-auth-tutorials/nhs-login/php"
+            "user-restricted-combined-auth-tutorials/cis2/php"
+            "user-restricted-combined-auth-tutorials/nhs-login/php"
+          )
+
+          for dir in "${dirs[@]}"; do
+            echo "Updating $dir"
+            pushd "$dir" > /dev/null
+
+            yarn upgrade --exact --non-interactive --ignore-scripts #NOSONAR
+
+            # Run Composer in Docker to avoid blocked setup-php action.
+            docker run --rm \
+              -v "$PWD:/app" \
+              -w /app \
+              php:8.5-cli bash -lc '
+                apt-get update
+                apt-get install -y --no-install-recommends unzip git
+                rm -rf /var/lib/apt/lists/*
+                php -r "copy(\"https://getcomposer.org/installer\", \"composer-setup.php\");"
+                php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+                composer update --no-interaction --no-progress --no-scripts
+              '
+
+            popd > /dev/null
+          done
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@b7e12f4cd17744801df77793f3a957539f56fe2c
+        with:
+          commit-message: "chore: yarn and PHP package updates"
+          title: "chore: yarn and PHP package updates"
+          body: |
+            Automated yarn and PHP dependency updates for:
+            - `user-restricted-separate-auth-tutorials/cis2/php`
+            - `user-restricted-separate-auth-tutorials/nhs-login/php`
+            - `user-restricted-combined-auth-tutorials/cis2/php`
+            - `user-restricted-combined-auth-tutorials/nhs-login/php`
+          branch: APM-6800-yarn-packageupdates
+          base: main
+          delete-branch: true
+          sign-commits: true
