@@ -1,12 +1,7 @@
-name: Update Yarn Packages
+name: Update Yarn and PHP Packages
 
 on:
-  push:
-    branches:
-      - APM-6800-update-librariesz
   workflow_dispatch:
-  schedule:
-    - cron: "0 3 * * 1"
 
 permissions:
   contents: write
@@ -69,10 +64,10 @@ jobs:
       - name: Create pull request
         uses: peter-evans/create-pull-request@b7e12f4cd17744801df77793f3a957539f56fe2c
         with:
-          commit-message: "chore: yarn package updates"
-          title: "chore: yarn package updates"
+          commit-message: "chore: yarn and PHP package updates"
+          title: "chore: yarn and PHP package updates"
           body: |
-            Automated yarn dependency updates for:
+            Automated yarn and PHP dependency updates for:
             - `user-restricted-separate-auth-tutorials/cis2/php`
             - `user-restricted-separate-auth-tutorials/nhs-login/php`
             - `user-restricted-combined-auth-tutorials/cis2/php`
